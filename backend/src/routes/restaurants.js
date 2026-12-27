@@ -35,8 +35,15 @@ export function createRestaurantsRouter({ db }) {
       const params = [];
 
       if (cuisine && cuisine.toLowerCase() !== 'all') {
-        conditions.push('LOWER(r.cuisine) = LOWER(?)');
-        params.push(cuisine);
+        conditions.push(`(
+          LOWER(r.cuisine) = LOWER(?)
+          OR EXISTS (
+            SELECT 1 FROM menu_items m
+            WHERE m.restaurant_id = r.id
+              AND LOWER(m.category) = LOWER(?)
+          )
+        )`);
+        params.push(cuisine, cuisine);
       }
 
       if (featured === '1' || featured === 'true') {

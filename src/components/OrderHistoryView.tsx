@@ -14,7 +14,9 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ordersApi } from '../services/api';
+import { formatETB } from '../utils/format';
 import type { Order, OrderStatus } from '../types';
+import { AddisDeliveryMap } from './AddisDeliveryMap';
 
 interface OrderHistoryViewProps {
   onOpenAuth: () => void;
@@ -69,7 +71,6 @@ export function OrderHistoryView({ onOpenAuth, onExploreRestaurants }: OrderHist
     fetchOrders();
   }, [user, fetchOrders]);
 
-  // Poll active orders periodically for live tracking updates
   useEffect(() => {
     if (!user) return;
     const hasActive = orders.some(
@@ -114,10 +115,10 @@ export function OrderHistoryView({ onOpenAuth, onExploreRestaurants }: OrderHist
           <Lock className="h-7 w-7" aria-hidden="true" />
         </div>
         <h1 className="mt-4 text-2xl font-extrabold text-slate-900">
-          Sign in to track your orders
+          Sign in to track your Gebeta orders
         </h1>
         <p className="mt-2 text-sm text-slate-600">
-          View live order preparation progress, delivery details, and your complete order history.
+          Follow live Addis Ababa rider GPS tracking, preparation status, and your complete order history.
         </p>
         <button
           type="button"
@@ -135,10 +136,10 @@ export function OrderHistoryView({ onOpenAuth, onExploreRestaurants }: OrderHist
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-            Order History & Live Tracking
+            Order History & Live Addis GPS Tracking
           </h1>
           <p className="text-sm text-slate-600">
-            Real-time status from kitchen confirmation to doorstep delivery.
+            Watch your rider route across Addis Ababa from kitchen pickup to your doorstep.
           </p>
         </div>
 
@@ -165,7 +166,7 @@ export function OrderHistoryView({ onOpenAuth, onExploreRestaurants }: OrderHist
       {isLoading && orders.length === 0 ? (
         <div className="space-y-4">
           {[1, 2].map((n) => (
-            <div key={n} className="h-52 animate-pulse rounded-3xl bg-white border border-slate-200" />
+            <div key={n} className="h-72 animate-pulse rounded-3xl border border-slate-200 bg-white" />
           ))}
         </div>
       ) : orders.length === 0 ? (
@@ -173,18 +174,18 @@ export function OrderHistoryView({ onOpenAuth, onExploreRestaurants }: OrderHist
           <PackageCheck className="mx-auto h-12 w-12 text-slate-300" aria-hidden="true" />
           <h2 className="mt-4 text-lg font-bold text-slate-900">No orders yet</h2>
           <p className="mt-1 text-sm text-slate-500">
-            Once you place an order, you can follow every stage of preparation and delivery here.
+            Place an order from an Addis Ababa kitchen to watch live GPS rider tracking here.
           </p>
           <button
             type="button"
             onClick={onExploreRestaurants}
             className="mt-6 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700"
           >
-            Explore Restaurants
+            Explore Addis Kitchens
           </button>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-6">
           {orders.map((order) => {
             const activeStepIndex = TRACKING_STEPS.findIndex(
               (step) => step.status === order.status
@@ -202,7 +203,7 @@ export function OrderHistoryView({ onOpenAuth, onExploreRestaurants }: OrderHist
                     <img
                       src={order.restaurant_image}
                       alt={order.restaurant_name}
-                      className="h-12 w-12 rounded-2xl object-cover bg-slate-200"
+                      className="h-12 w-12 rounded-2xl bg-slate-200 object-cover"
                     />
                     <div>
                       <div className="flex items-center gap-2">
@@ -264,53 +265,53 @@ export function OrderHistoryView({ onOpenAuth, onExploreRestaurants }: OrderHist
                   </div>
                 </div>
 
-                <div className="p-6">
+                <div className="space-y-6 p-6">
                   {order.status !== 'Cancelled' && (
-                    <div className="mb-6">
-                      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                        {TRACKING_STEPS.map((step, index) => {
-                          const Icon = step.icon;
-                          const completed = activeStepIndex >= index;
-                          const isCurrent = activeStepIndex === index;
+                    <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {TRACKING_STEPS.map((step, index) => {
+                        const Icon = step.icon;
+                        const completed = activeStepIndex >= index;
+                        const isCurrent = activeStepIndex === index;
 
-                          return (
-                            <li
-                              key={step.status}
-                              className={`flex items-center gap-2.5 rounded-2xl border p-3 transition ${
+                        return (
+                          <li
+                            key={step.status}
+                            className={`flex items-center gap-2.5 rounded-2xl border p-3 transition ${
+                              completed
+                                ? isCurrent
+                                  ? 'border-brand-300 bg-brand-50 text-brand-900'
+                                  : 'border-emerald-200 bg-emerald-50/70 text-emerald-900'
+                                : 'border-slate-200 bg-slate-50 text-slate-400'
+                            }`}
+                          >
+                            <span
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                                 completed
                                   ? isCurrent
-                                    ? 'border-brand-300 bg-brand-50 text-brand-900'
-                                    : 'border-emerald-200 bg-emerald-50/70 text-emerald-900'
-                                  : 'border-slate-200 bg-slate-50 text-slate-400'
+                                    ? 'bg-brand-600 text-white'
+                                    : 'bg-emerald-600 text-white'
+                                  : 'bg-slate-200 text-slate-500'
                               }`}
                             >
-                              <span
-                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
-                                  completed
-                                    ? isCurrent
-                                      ? 'bg-brand-600 text-white'
-                                      : 'bg-emerald-600 text-white'
-                                    : 'bg-slate-200 text-slate-500'
-                                }`}
-                              >
-                                <Icon className="h-4 w-4" aria-hidden="true" />
-                              </span>
-                              <div className="min-w-0">
-                                <p className="truncate text-xs font-bold">{step.label}</p>
-                                <p className="text-[11px] opacity-75">
-                                  {isCurrent
-                                    ? 'Current stage'
-                                    : completed
-                                      ? 'Completed'
-                                      : 'Upcoming'}
-                                </p>
-                              </div>
-                            </li>
-                          );
-                        })}
-                      </ol>
-                    </div>
+                              <Icon className="h-4 w-4" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-bold">{step.label}</p>
+                              <p className="text-[11px] opacity-75">
+                                {isCurrent
+                                  ? 'Current stage'
+                                  : completed
+                                    ? 'Completed'
+                                    : 'Upcoming'}
+                              </p>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ol>
                   )}
+
+                  <AddisDeliveryMap order={order} />
 
                   <div className="grid gap-6 md:grid-cols-12">
                     <div className="md:col-span-7">
@@ -328,7 +329,7 @@ export function OrderHistoryView({ onOpenAuth, onExploreRestaurants }: OrderHist
                               {item.name}
                             </span>
                             <span className="font-semibold text-slate-900">
-                              ${(item.unit_price * item.quantity).toFixed(2)}
+                              {formatETB(item.unit_price * item.quantity)}
                             </span>
                           </li>
                         ))}
@@ -348,17 +349,17 @@ export function OrderHistoryView({ onOpenAuth, onExploreRestaurants }: OrderHist
                       <dl className="space-y-1 border-t border-slate-200 pt-2.5 text-xs">
                         <div className="flex justify-between text-slate-600">
                           <dt>Subtotal</dt>
-                          <dd>${order.subtotal.toFixed(2)}</dd>
+                          <dd>{formatETB(order.subtotal)}</dd>
                         </div>
                         <div className="flex justify-between text-slate-600">
                           <dt>Delivery fee</dt>
                           <dd>
-                            {order.delivery_fee === 0 ? 'FREE' : `$${order.delivery_fee.toFixed(2)}`}
+                            {order.delivery_fee === 0 ? 'FREE' : formatETB(order.delivery_fee)}
                           </dd>
                         </div>
                         <div className="flex justify-between pt-1 text-sm font-extrabold text-slate-900">
                           <dt>Total Paid</dt>
-                          <dd>${order.total.toFixed(2)}</dd>
+                          <dd>{formatETB(order.total)}</dd>
                         </div>
                       </dl>
                     </div>

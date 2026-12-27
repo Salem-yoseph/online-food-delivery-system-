@@ -1,6 +1,6 @@
-# QuickBite — Full-Stack Online Food Delivery System
+# Gebeta (ገበታ) — Ethiopian Online Food Delivery Platform
 
-QuickBite is a full-stack online food delivery web application built with **React, TypeScript, Vite, Tailwind CSS**, **Node.js, Express.js**, and **SQLite (`better-sqlite3`)**.
+**Gebeta (ገበታ)** is a full-stack Ethiopian online food delivery web application centered in **Addis Ababa**, built with **React, TypeScript, Vite, Tailwind CSS, Leaflet + OpenStreetMap**, **Node.js, Express.js**, and **SQLite (`better-sqlite3`)**.
 
 ![photo_2025-09-02_16-49-33](https://github.com/user-attachments/assets/249af18b-e3f6-4673-b210-fe95ecf0f637)
 ![photo_2025-09-02_16-49-20](https://github.com/user-attachments/assets/b3730a4c-579a-401c-b3c5-ff2faa15f42a)
@@ -8,9 +8,9 @@ QuickBite is a full-stack online food delivery web application built with **Reac
 
 ## Architecture & Project Structure
 
-- `src/` — React + TypeScript + Tailwind CSS frontend (`App.tsx`, `context/`, `components/`, `services/api.ts`)
+- `src/` — React + TypeScript + Tailwind CSS frontend (`App.tsx`, `context/`, `components/`, `services/api.ts`, `utils/addisMap.ts`)
 - `backend/` — Express.js + SQLite (`better-sqlite3` with WAL mode & foreign keys enabled) REST API
-  - `backend/src/db/` — SQLite schema (`users`, `restaurants`, `menu_items`, `orders`, `order_items`) and automatic initial seeding
+  - `backend/src/db/` — SQLite schema (`users`, `restaurants`, `menu_items`, `orders`, `order_items`) and automatic Addis Ababa seeding
   - `backend/src/routes/` — Auth (`register`, `login`, `me`), Restaurants & Menus, and protected Orders routes
   - `backend/src/middleware/` — JWT Bearer authentication & centralized error handling
   - `backend/tests/e2e.test.js` — Automated end-to-end API verification against a temporary SQLite database
@@ -18,11 +18,11 @@ QuickBite is a full-stack online food delivery web application built with **Reac
 
 ## Features
 
-- **Real SQLite Persistence:** Automatic schema setup (`WAL` mode + `PRAGMA foreign_keys = ON`) and idempotent first-run seeding with restaurants, categorized menus, and verified dish images.
-- **JWT Authentication & Security:** Passwords hashed with `bcryptjs`, Bearer token authentication (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`), and strict order ownership enforcement.
-- **Server-Authoritative Pricing:** Order subtotals, delivery fees ($2.99 standard, free on orders $35+), and totals are calculated strictly on the backend from SQLite prices.
-- **Live Restaurant Search & Menu Ordering:** Search by restaurant, cuisine, or dish name, filter by cuisine or featured status, browse categorized menus, manage cart quantities, and checkout with inline validation.
-- **Live Order Tracking:** Follow order status transitions (`Pending` → `Preparing` → `Out for Delivery` → `Delivered`) on the Order History & Tracking page.
+- **Authentic Addis Ababa Kitchens & Menus:** Seeded with **Yod Abyssinia Traditional**, **Kategna Ethiopian Kitchen**, **2000 Habesha Cultural**, **Tomoca & Bakery**, **Bole Burger & Pizza**, and **Addis Juice & Smoothie Bar**, with category filtering (`All`, `Traditional`, `Fasting (Tsom)`, `Tibs & Grill`, `Coffee & Bakery`, `Fast Food`, `Juices`).
+- **Interactive Live Addis Ababa GPS Map (`Leaflet` + `OpenStreetMap`):** Order History & Tracking renders an interactive Addis Ababa delivery map with pickup & drop-off pins, planned route polyline, live moving rider marker, ETA countdown, and a **Simulate Rider Movement** control.
+- **ETB Pricing & Server-Authoritative Totals:** Order subtotals, delivery fees (`60 ETB` standard, free on orders `800 ETB+`), and totals are calculated strictly on the backend from SQLite prices.
+- **JWT Authentication & Security:** Passwords hashed with `bcryptjs`, Bearer token authentication (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`), and strict order ownership checks.
+- **Ethiopian Payment Methods:** Supports `Telebirr`, `CBE Birr`, `Cash on Delivery`, and `Bank Card`.
 
 ## Getting Started
 
@@ -55,7 +55,7 @@ cd backend
 npm run dev
 ```
 
-On first startup, the backend creates the SQLite database at `backend/data/quickbite.sqlite` (or `DB_PATH`) and automatically seeds 6 restaurants, full menus, and a demo customer account (`demo@quickbite.app` / `QuickBite123!`).
+On first startup, the backend creates the SQLite database at `backend/data/gebeta.sqlite` (or `DB_PATH`) and automatically seeds the 6 Addis Ababa restaurants, Ethiopian menus, and a demo customer account (`selam@gebeta.et` / `Gebeta123!`).
 
 ### 4. Run the Frontend App (`http://localhost:5173`)
 
@@ -65,10 +65,11 @@ In a second terminal at the project root:
 npm run dev
 ```
 
-Vite proxies `/api/*` requests directly to `http://localhost:5000` (configured in `vite.config.ts`). If deploying frontend and backend separately, set `VITE_API_URL` to your backend origin.
+Vite proxies `/api/*` requests directly to `http://localhost:5000` (configured in `vite.config.ts`).
 
 ## Scripts & Verification
 
+- **Frontend typecheck:** `npx tsc --noEmit`
 - **Frontend production build:** `npm run build`
 - **Frontend lint:** `npm run lint`
 - **Backend syntax check:** `node --check backend/src/server.js`
@@ -77,18 +78,3 @@ Vite proxies `/api/*` requests directly to `http://localhost:5000` (configured i
   cd backend
   npm run test:e2e
   ```
-
-## API Endpoints
-
-| Method | Endpoint | Auth | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/health` | Public | API and SQLite health status |
-| `POST` | `/api/auth/register` | Public | Register a customer account & receive JWT |
-| `POST` | `/api/auth/login` | Public | Sign in & receive JWT |
-| `GET` | `/api/auth/me` | Bearer | Get current authenticated user profile |
-| `GET` | `/api/restaurants` | Public | Search, filter, and sort restaurants |
-| `GET` | `/api/restaurants/:id` | Public | Get restaurant details and menu items |
-| `GET` | `/api/orders` | Bearer | List authenticated user's orders |
-| `GET` | `/api/orders/:id` | Bearer | Get specific order (owner only) |
-| `POST` | `/api/orders` | Bearer | Place order (server-calculated pricing) |
-| `PATCH` | `/api/orders/:id/status` | Bearer | Advance or cancel order status |

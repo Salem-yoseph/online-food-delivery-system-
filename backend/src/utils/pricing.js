@@ -1,5 +1,5 @@
-export const DELIVERY_FEE_STANDARD = 2.99;
-export const FREE_DELIVERY_THRESHOLD = 35.0;
+export const DELIVERY_FEE_STANDARD = 60;
+export const FREE_DELIVERY_THRESHOLD = 800;
 
 /**
  * Round currency value to 2 decimal places safely.
@@ -11,8 +11,8 @@ export function roundCurrency(amount) {
 }
 
 /**
- * Server-authoritative delivery fee & total calculation.
- * Free delivery for subtotals >= $35.00, otherwise $2.99.
+ * Server-authoritative delivery fee & total calculation in ETB.
+ * Free delivery for subtotals >= 800 ETB, otherwise 60 ETB.
  * @param {number} subtotal
  * @returns {{ subtotal: number, deliveryFee: number, total: number }}
  */

@@ -16,13 +16,12 @@ import { ToastProvider, useToast } from './context/ToastContext';
 import { restaurantsApi } from './services/api';
 import type { Restaurant } from './types';
 
-function QuickBiteShell() {
+function GebetaShell() {
   const { user } = useAuth();
   const { showToast } = useToast();
 
   const [activeView, setActiveView] = useState<AppView>('explore');
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
-  const [cuisines, setCuisines] = useState<string[]>([]);
   const [isLoadingRestaurants, setIsLoadingRestaurants] = useState(true);
   const [restaurantsError, setRestaurantsError] = useState<string | null>(null);
 
@@ -56,7 +55,6 @@ function QuickBiteShell() {
         sort: sortBy,
       });
       setRestaurants(data.restaurants);
-      setCuisines(data.cuisines);
     } catch (err) {
       setRestaurantsError(
         err instanceof Error ? err.message : 'Unable to load restaurants from API.'
@@ -78,7 +76,7 @@ function QuickBiteShell() {
       showToast({
         variant: 'info',
         title: 'Sign in required',
-        description: 'Please sign in or create an account to complete your order.',
+        description: 'Please sign in or create an account to complete your Gebeta order.',
       });
       return;
     }
@@ -101,7 +99,7 @@ function QuickBiteShell() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <Navbar
         activeView={activeView}
         onChangeView={setActiveView}
@@ -119,7 +117,6 @@ function QuickBiteShell() {
             />
 
             <RestaurantFilters
-              cuisines={cuisines}
               selectedCuisine={selectedCuisine}
               onSelectCuisine={setSelectedCuisine}
               featuredOnly={featuredOnly}
@@ -156,10 +153,10 @@ function QuickBiteShell() {
               <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-sm">
                 <UtensilsCrossed className="mx-auto h-12 w-12 text-slate-300" aria-hidden="true" />
                 <h2 className="mt-4 text-lg font-bold text-slate-900">
-                  No restaurants match your filters
+                  No Addis kitchens match your filters
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  Try clearing your search or choosing a different cuisine category.
+                  Try clearing your search or choosing a different category.
                 </p>
                 <button
                   type="button"
@@ -170,13 +167,15 @@ function QuickBiteShell() {
                 </button>
               </div>
             ) : (
-              <section aria-label="Restaurants">
+              <section aria-label="Addis Ababa Restaurants">
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
-                    {selectedCuisine === 'All' ? 'All Restaurants' : `${selectedCuisine} Kitchens`}
+                    {selectedCuisine === 'All'
+                      ? 'Addis Ababa Kitchens'
+                      : `${selectedCuisine} in Addis Ababa`}
                   </h2>
                   <span className="text-xs font-semibold text-slate-500">
-                    Showing {restaurants.length} {restaurants.length === 1 ? 'place' : 'places'}
+                    Showing {restaurants.length} {restaurants.length === 1 ? 'kitchen' : 'kitchens'}
                   </span>
                 </div>
 
@@ -202,7 +201,7 @@ function QuickBiteShell() {
 
       <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          QuickBite Full-Stack Food Delivery System • React + TypeScript + Express + SQLite
+          Gebeta (ገበታ) • Addis Ababa Online Food Delivery • React + TypeScript + Express + SQLite + Leaflet
         </div>
       </footer>
 
@@ -246,7 +245,7 @@ export function App() {
     <ToastProvider>
       <AuthProvider>
         <CartProvider>
-          <QuickBiteShell />
+          <GebetaShell />
         </CartProvider>
       </AuthProvider>
     </ToastProvider>

@@ -7,11 +7,11 @@ const db = createDatabase(config.dbPath);
 const app = createApp({ db, config });
 
 const server = app.listen(config.port, () => {
-  console.log(`QuickBite API listening on http://localhost:${config.port}`);
+  console.log(`Gebeta (ገበታ) API listening on http://localhost:${config.port}`);
 });
 
 function shutdown(signal) {
-  console.log(`\nReceived ${signal}, shutting down QuickBite API...`);
+  console.log(`\nReceived ${signal}, shutting down Gebeta API...`);
   server.close(() => {
     db.close();
     process.exit(0);

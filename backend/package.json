@@ -1,9 +1,9 @@
 {
-  "name": "quickbite-backend",
+  "name": "gebeta-backend",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "QuickBite Express + SQLite backend API",
+  "description": "Gebeta (ገበታ) Express + SQLite backend API",
   "main": "src/server.js",
   "scripts": {
     "dev": "node --watch src/server.js",

@@ -30,7 +30,7 @@ export function createApp({ db, config }) {
     const dbCheck = db.prepare('SELECT 1 AS ok').get();
     res.json({
       status: 'ok',
-      service: 'quickbite-api',
+      service: 'gebeta-api',
       database: dbCheck?.ok === 1 ? 'connected' : 'error',
       timestamp: new Date().toISOString(),
     });

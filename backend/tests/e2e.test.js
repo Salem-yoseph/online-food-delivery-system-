@@ -6,7 +6,7 @@ import { createDatabase } from '../src/db/database.js';
 import { createApp } from '../src/app.js';
 
 async function runE2ETests() {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'quickbite-e2e-'));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gebeta-e2e-'));
   const tempDbPath = path.join(tempDir, 'test.sqlite');
 
   let db;
@@ -45,28 +45,29 @@ async function runE2ETests() {
     assert.equal(healthRes.status, 200);
     const healthJson = await healthRes.json();
     assert.equal(healthJson.status, 'ok');
+    assert.equal(healthJson.service, 'gebeta-api');
     assert.equal(healthJson.database, 'connected');
 
     // 2. Unauthenticated order request must fail with 401
     const unauthOrdersRes = await fetch(`${baseUrl}/orders`);
     assert.equal(unauthOrdersRes.status, 401);
 
-    // 3. Register new customer
+    // 3. Register new Addis Ababa customer
     const registerRes = await fetch(`${baseUrl}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        name: 'E2E Tester',
-        email: 'e2e@quickbite.test',
+        name: 'Dawit Bekele',
+        email: 'dawit@gebeta.et',
         password: 'Password123!',
-        address: '100 Main St, Suite 2',
-        phone: '+1 555-999-0000',
+        address: 'CMC, Michael Road, Addis Ababa',
+        phone: '+251 91 555 0101',
       }),
     });
     assert.equal(registerRes.status, 201);
     const registerData = await registerRes.json();
     assert.ok(registerData.token, 'Register should return JWT token');
-    assert.equal(registerData.user.email, 'e2e@quickbite.test');
+    assert.equal(registerData.user.email, 'dawit@gebeta.et');
     assert.equal(registerData.user.password_hash, undefined, 'Password hash must not be exposed');
 
     // 4. Login with registered customer
@@ -74,7 +75,7 @@ async function runE2ETests() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        email: 'e2e@quickbite.test',
+        email: 'dawit@gebeta.et',
         password: 'Password123!',
       }),
     });
@@ -89,26 +90,31 @@ async function runE2ETests() {
     });
     assert.equal(meRes.status, 200);
     const meData = await meRes.json();
-    assert.equal(meData.user.email, 'e2e@quickbite.test');
+    assert.equal(meData.user.email, 'dawit@gebeta.et');
 
-    // 6. Fetch restaurants & menu
-    const restListRes = await fetch(`${baseUrl}/restaurants?search=Margherita`);
+    // 6. Fetch Ethiopian restaurants & Fasting (Tsom) filter & menu
+    const restListRes = await fetch(`${baseUrl}/restaurants?search=Doro%20Wat`);
     assert.equal(restListRes.status, 200);
     const restListData = await restListRes.json();
-    assert.ok(restListData.restaurants.length >= 1, 'Search should match Napoli Hearth Pizzeria');
+    assert.ok(restListData.restaurants.length >= 1, 'Search should match Yod Abyssinia Traditional');
+
+    const fastingRes = await fetch(`${baseUrl}/restaurants?cuisine=${encodeURIComponent('Fasting (Tsom)')}`);
+    assert.equal(fastingRes.status, 200);
+    const fastingData = await fastingRes.json();
+    assert.ok(fastingData.restaurants.length >= 3, 'Fasting (Tsom) filter should match restaurants with fasting dishes');
 
     const targetRestaurant = restListData.restaurants[0];
     const menuRes = await fetch(`${baseUrl}/restaurants/${targetRestaurant.id}`);
     assert.equal(menuRes.status, 200);
     const menuData = await menuRes.json();
-    assert.ok(menuData.menuItems.length >= 3);
+    assert.ok(menuData.menuItems.length >= 4);
 
     const firstItem = menuData.menuItems[0];
     const secondItem = menuData.menuItems[1];
 
-    // 7. Create order with spoofed client totals -> backend must compute exact SQLite prices
-    const expectedSubtotal = Math.round((firstItem.price * 2 + secondItem.price * 1) * 100) / 100;
-    const expectedDeliveryFee = expectedSubtotal >= 35 ? 0 : 2.99;
+    // 7. Create order with spoofed client totals -> backend must compute exact ETB SQLite prices
+    const expectedSubtotal = Math.round((firstItem.price * 1 + secondItem.price * 1) * 100) / 100;
+    const expectedDeliveryFee = expectedSubtotal >= 800 ? 0 : 60;
     const expectedTotal = Math.round((expectedSubtotal + expectedDeliveryFee) * 100) / 100;
 
     const createOrderRes = await fetch(`${baseUrl}/orders`, {
@@ -119,16 +125,16 @@ async function runE2ETests() {
       },
       body: JSON.stringify({
         restaurant_id: targetRestaurant.id,
-        delivery_address: '100 Main St, Suite 2',
-        phone: '+1 555-999-0000',
-        payment_method: 'Credit / Debit Card',
+        delivery_address: 'CMC, Michael Road, Addis Ababa',
+        phone: '+251 91 555 0101',
+        payment_method: 'Telebirr',
         // Attempted price spoofing must be ignored:
-        subtotal: 0.01,
+        subtotal: 1,
         delivery_fee: 0,
-        total: 0.01,
+        total: 1,
         items: [
-          { menu_item_id: firstItem.id, quantity: 2, unit_price: 0.01 },
-          { menu_item_id: secondItem.id, quantity: 1, unit_price: 0.01 },
+          { menu_item_id: firstItem.id, quantity: 1, unit_price: 1 },
+          { menu_item_id: secondItem.id, quantity: 1, unit_price: 1 },
         ],
       }),
     });
@@ -139,6 +145,7 @@ async function runE2ETests() {
     assert.equal(orderData.order.delivery_fee, expectedDeliveryFee);
     assert.equal(orderData.order.total, expectedTotal);
     assert.equal(orderData.order.items.length, 2);
+    assert.ok(orderData.order.restaurant_address, 'Order should include restaurant_address for live map');
 
     const orderId = orderData.order.id;
 
@@ -147,8 +154,8 @@ async function runE2ETests() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        name: 'Other User',
-        email: 'other@quickbite.test',
+        name: 'Hanna Girma',
+        email: 'hanna@gebeta.et',
         password: 'Password123!',
       }),
     });
@@ -184,7 +191,7 @@ async function runE2ETests() {
     assert.equal(historyData.orders[0].status, 'Delivered');
     assert.equal(historyData.orders[0].total, expectedTotal);
 
-    console.log('PASS: All QuickBite backend E2E tests passed!');
+    console.log('PASS: All Gebeta (ገበታ) backend E2E tests passed!');
   } finally {
     if (server) {
       await new Promise((resolve) => server.close(resolve));

@@ -41,9 +41,10 @@ export type OrderStatus =
   | 'Cancelled';
 
 export type PaymentMethod =
-  | 'Credit / Debit Card'
+  | 'Telebirr'
+  | 'CBE Birr'
   | 'Cash on Delivery'
-  | 'Digital Wallet';
+  | 'Bank Card';
 
 export interface OrderItem {
   id: number;
@@ -70,6 +71,7 @@ export interface Order {
   restaurant_image: string;
   restaurant_cuisine: string;
   restaurant_delivery_time: string;
+  restaurant_address?: string;
   items: OrderItem[];
 }
 

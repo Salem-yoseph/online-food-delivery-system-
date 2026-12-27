@@ -3,6 +3,7 @@ import { Clock, MapPin, Minus, Plus, ShoppingBag, Star, X } from 'lucide-react';
 import { restaurantsApi } from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import { formatETB } from '../utils/format';
 import type { MenuItem, Restaurant } from '../types';
 import { DialogShell } from './DialogShell';
 
@@ -232,7 +233,7 @@ export function RestaurantDetailModal({
                     className={`rounded-full px-3.5 py-1 text-xs font-semibold transition ${
                       selectedCategory === cat
                         ? 'bg-slate-900 text-white'
-                        : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
+                        : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                     }`}
                   >
                     {cat}
@@ -256,16 +257,16 @@ export function RestaurantDetailModal({
                         src={item.image_url}
                         alt={item.name}
                         loading="lazy"
-                        className="h-24 w-24 shrink-0 rounded-xl object-cover bg-slate-100"
+                        className="h-24 w-24 shrink-0 rounded-xl bg-slate-100 object-cover"
                       />
                       <div className="flex min-w-0 flex-1 flex-col justify-between">
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <h2 className="text-sm font-bold text-slate-900 leading-snug">
+                            <h2 className="text-sm font-bold leading-snug text-slate-900">
                               {item.name}
                             </h2>
                             <span className="shrink-0 text-sm font-extrabold text-slate-900">
-                              ${item.price.toFixed(2)}
+                              {formatETB(item.price)}
                             </span>
                           </div>
                           <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">
@@ -330,7 +331,7 @@ export function RestaurantDetailModal({
                       {itemCount} {itemCount === 1 ? 'item' : 'items'} in cart
                     </p>
                     <p className="text-base font-extrabold text-slate-900">
-                      Subtotal: ${subtotal.toFixed(2)}
+                      Subtotal: {formatETB(subtotal)}
                     </p>
                   </div>
                   <button

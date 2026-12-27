@@ -1,7 +1,7 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const ORDER_STATUSES = ['Pending', 'Preparing', 'Out for Delivery', 'Delivered', 'Cancelled'];
-export const PAYMENT_METHODS = ['Credit / Debit Card', 'Cash on Delivery', 'Digital Wallet'];
+export const PAYMENT_METHODS = ['Telebirr', 'CBE Birr', 'Cash on Delivery', 'Bank Card'];
 
 export function validateEmail(email) {
   return typeof email === 'string' && EMAIL_REGEX.test(email.trim());

@@ -35,8 +35,8 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
 
   const fillDemoUser = () => {
     setMode('login');
-    setEmail('demo@quickbite.app');
-    setPassword('QuickBite123!');
+    setEmail('selam@gebeta.et');
+    setPassword('Gebeta123!');
     setError(null);
   };
 
@@ -73,8 +73,8 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
         const loggedIn = await login(email.trim(), password);
         showToast({
           variant: 'success',
-          title: `Welcome back, ${loggedIn.name}!`,
-          description: 'You are signed in and ready to order.',
+          title: `Selam, ${loggedIn.name}!`,
+          description: 'You are signed in to Gebeta (ገበታ).',
         });
       } else {
         const created = await register({
@@ -87,7 +87,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
         showToast({
           variant: 'success',
           title: `Account created for ${created.name}`,
-          description: 'Your QuickBite profile is ready.',
+          description: 'Your Gebeta profile is ready.',
         });
       }
 
@@ -110,7 +110,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
       <div className="flex max-h-[90vh] flex-col">
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
           <h1 id="auth-dialog-title" className="text-lg font-extrabold text-slate-900">
-            {mode === 'login' ? 'Sign in to QuickBite' : 'Create your account'}
+            {mode === 'login' ? 'Sign in to Gebeta (ገበታ)' : 'Create your Gebeta account'}
           </h1>
           <button
             type="button"
@@ -148,7 +148,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
             <div className="mt-4 flex items-center justify-between rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2.5">
               <div className="text-xs text-brand-900">
                 <p className="font-bold">Try Demo Account</p>
-                <p className="text-[11px] text-brand-700">demo@quickbite.app</p>
+                <p className="text-[11px] text-brand-700">selam@gebeta.et</p>
               </div>
               <button
                 type="button"
@@ -187,7 +187,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
                   onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
                   aria-invalid={nameError ? 'true' : 'false'}
                   aria-describedby={nameError ? 'auth-name-error' : undefined}
-                  placeholder="Alex Morgan"
+                  placeholder="Selamawit Tadesse"
                   className={`qb-input mt-1 ${nameError ? 'is-invalid' : ''}`}
                 />
                 {nameError && (
@@ -213,7 +213,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
                 onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
                 aria-invalid={emailError ? 'true' : 'false'}
                 aria-describedby={emailError ? 'auth-email-error' : undefined}
-                placeholder="alex@example.com"
+                placeholder="selam@gebeta.et"
                 className={`qb-input mt-1 ${emailError ? 'is-invalid' : ''}`}
               />
               {emailError && (
@@ -267,7 +267,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
               <>
                 <div>
                   <label htmlFor="auth-address" className="block text-xs font-bold text-slate-700">
-                    Default Delivery Address (optional)
+                    Addis Ababa Delivery Address (optional)
                   </label>
                   <input
                     id="auth-address"
@@ -275,7 +275,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
                     autoComplete="street-address"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    placeholder="742 Evergreen Terrace, Apt 4B"
+                    placeholder="Kazanchis, Near ECA, Addis Ababa"
                     className="qb-input mt-1"
                   />
                 </div>
@@ -289,7 +289,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
                     autoComplete="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+1 (555) 234-5678"
+                    placeholder="+251 91 123 4567"
                     className="qb-input mt-1"
                   />
                 </div>

@@ -12,10 +12,10 @@ dotenv.config({ path: path.join(backendRoot, '.env'), override: true });
 
 export function getConfig() {
   const port = Number.parseInt(process.env.PORT || '5000', 10);
-  const jwtSecret = process.env.JWT_SECRET || 'quickbite-dev-jwt-secret-change-in-production';
+  const jwtSecret = process.env.JWT_SECRET || 'gebeta-dev-jwt-secret-change-in-production';
   const dbPath = process.env.DB_PATH
     ? path.resolve(process.env.DB_PATH)
-    : path.join(backendRoot, 'data', 'quickbite.sqlite');
+    : path.join(backendRoot, 'data', 'gebeta.sqlite');
   const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173';
   const nodeEnv = process.env.NODE_ENV || 'development';
 

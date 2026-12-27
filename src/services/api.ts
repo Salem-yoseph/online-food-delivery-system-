@@ -1,7 +1,7 @@
 import type { AuthResponse, MenuItem, Order, OrderStatus, PaymentMethod, Restaurant, User } from '../types';
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '') + '/api';
-const TOKEN_STORAGE_KEY = 'quickbite_auth_token';
+const TOKEN_STORAGE_KEY = 'gebeta_auth_token';
 
 export class ApiError extends Error {
   status: number;

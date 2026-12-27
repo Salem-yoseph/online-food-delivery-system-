@@ -30,7 +30,7 @@ export function createOrdersRouter({ db, requireAuth }) {
     SELECT o.id, o.user_id, o.restaurant_id, o.status, o.subtotal, o.delivery_fee, o.total,
            o.delivery_address, o.phone, o.payment_method, o.created_at,
            r.name AS restaurant_name, r.image_url AS restaurant_image, r.cuisine AS restaurant_cuisine,
-           r.delivery_time AS restaurant_delivery_time
+           r.delivery_time AS restaurant_delivery_time, r.address AS restaurant_address
     FROM orders o
     JOIN restaurants r ON r.id = o.restaurant_id
     WHERE o.id = ?
@@ -40,7 +40,7 @@ export function createOrdersRouter({ db, requireAuth }) {
     SELECT o.id, o.user_id, o.restaurant_id, o.status, o.subtotal, o.delivery_fee, o.total,
            o.delivery_address, o.phone, o.payment_method, o.created_at,
            r.name AS restaurant_name, r.image_url AS restaurant_image, r.cuisine AS restaurant_cuisine,
-           r.delivery_time AS restaurant_delivery_time
+           r.delivery_time AS restaurant_delivery_time, r.address AS restaurant_address
     FROM orders o
     JOIN restaurants r ON r.id = o.restaurant_id
     WHERE o.user_id = ?

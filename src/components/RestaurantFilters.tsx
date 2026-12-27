@@ -1,7 +1,16 @@
 import { SlidersHorizontal, Sparkles } from 'lucide-react';
 
+const GEBETA_CATEGORIES = [
+  'All',
+  'Traditional',
+  'Fasting (Tsom)',
+  'Tibs & Grill',
+  'Coffee & Bakery',
+  'Fast Food',
+  'Juices',
+];
+
 interface RestaurantFiltersProps {
-  cuisines: string[];
   selectedCuisine: string;
   onSelectCuisine: (cuisine: string) => void;
   featuredOnly: boolean;
@@ -11,7 +20,6 @@ interface RestaurantFiltersProps {
 }
 
 export function RestaurantFilters({
-  cuisines,
   selectedCuisine,
   onSelectCuisine,
   featuredOnly,
@@ -19,12 +27,10 @@ export function RestaurantFilters({
   sortBy,
   onSortChange,
 }: RestaurantFiltersProps) {
-  const options = ['All', ...cuisines];
-
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by cuisine">
-        {options.map((cuisine) => {
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
+        {GEBETA_CATEGORIES.map((cuisine) => {
           const active = selectedCuisine === cuisine;
           return (
             <button

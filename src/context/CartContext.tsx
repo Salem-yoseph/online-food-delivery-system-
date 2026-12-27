@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { CartItem, MenuItem, Restaurant } from '../types';
 
-export const DELIVERY_FEE_STANDARD = 2.99;
-export const FREE_DELIVERY_THRESHOLD = 35.0;
+export const DELIVERY_FEE_STANDARD = 60;
+export const FREE_DELIVERY_THRESHOLD = 800;
 
-const CART_STORAGE_KEY = 'quickbite_cart_v1';
+const CART_STORAGE_KEY = 'gebeta_cart_v1';
 
 interface StoredCart {
   restaurant: Pick<Restaurant, 'id' | 'name' | 'cuisine' | 'delivery_time' | 'image_url'> | null;

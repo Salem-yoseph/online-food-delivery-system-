@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { ordersApi } from '../services/api';
+import { formatETB } from '../utils/format';
 import type { Order, PaymentMethod } from '../types';
 import { DialogShell } from './DialogShell';
 
@@ -14,9 +15,19 @@ interface CheckoutModalProps {
 }
 
 const PAYMENT_OPTIONS: PaymentMethod[] = [
-  'Credit / Debit Card',
-  'Digital Wallet',
+  'Telebirr',
+  'CBE Birr',
   'Cash on Delivery',
+  'Bank Card',
+];
+
+const ADDIS_QUICK_AREAS = [
+  'Bole Medhanialem, Addis Ababa',
+  'Kazanchis, Near ECA, Addis Ababa',
+  'Piassa, Churchill Ave, Addis Ababa',
+  'CMC, Michael Road, Addis Ababa',
+  'Sarbet, Old Airport Rd, Addis Ababa',
+  'Akaki Kaliti, Addis Ababa',
 ];
 
 export function CheckoutModal({ open, onClose, onOrderCreated }: CheckoutModalProps) {
@@ -26,7 +37,7 @@ export function CheckoutModal({ open, onClose, onOrderCreated }: CheckoutModalPr
 
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Credit / Debit Card');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Telebirr');
   const [touched, setTouched] = useState<{ address: boolean; phone: boolean }>({
     address: false,
     phone: false,
@@ -36,8 +47,8 @@ export function CheckoutModal({ open, onClose, onOrderCreated }: CheckoutModalPr
 
   useEffect(() => {
     if (open && user) {
-      setAddress(user.address || '');
-      setPhone(user.phone || '');
+      setAddress(user.address || 'Bole Medhanialem, Addis Ababa');
+      setPhone(user.phone || '+251 91 123 4567');
       setTouched({ address: false, phone: false });
       setSubmitError(null);
     }
@@ -45,12 +56,12 @@ export function CheckoutModal({ open, onClose, onOrderCreated }: CheckoutModalPr
 
   const addressError =
     touched.address && address.trim().length < 5
-      ? 'Please enter a full delivery street address (at least 5 characters).'
+      ? 'Please enter an Addis Ababa delivery address (at least 5 characters).'
       : null;
 
   const phoneError =
     touched.phone && phone.trim().length < 6
-      ? 'Please enter a valid contact phone number (at least 6 characters).'
+      ? 'Please enter a valid Ethiopian phone number (e.g. +251 91 123 4567).'
       : null;
 
   const handleSubmit = async (event: FormEvent) => {
@@ -84,7 +95,7 @@ export function CheckoutModal({ open, onClose, onOrderCreated }: CheckoutModalPr
       showToast({
         variant: 'success',
         title: `Order #${response.order.id} placed!`,
-        description: `${restaurant.name} received your order ($${response.order.total.toFixed(2)}).`,
+        description: `${restaurant.name} received your order (${formatETB(response.order.total)}).`,
       });
       onOrderCreated(response.order);
     } catch (err) {
@@ -135,10 +146,10 @@ export function CheckoutModal({ open, onClose, onOrderCreated }: CheckoutModalPr
             <div>
               <label htmlFor="checkout-address" className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
                 <MapPin className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
-                Delivery Address
+                Addis Ababa Delivery Address
               </label>
               <span className="mt-0.5 block text-[11px] text-slate-500">
-                Include street number, apartment or suite
+                Include neighborhood, landmark, or building/floor
               </span>
               <input
                 id="checkout-address"
@@ -150,7 +161,7 @@ export function CheckoutModal({ open, onClose, onOrderCreated }: CheckoutModalPr
                 onBlur={() => setTouched((prev) => ({ ...prev, address: true }))}
                 aria-invalid={addressError ? 'true' : 'false'}
                 aria-describedby={addressError ? 'checkout-address-error' : undefined}
-                placeholder="742 Evergreen Terrace, Apt 4B"
+                placeholder="Kazanchis, Woreda 08, Near ECA, Addis Ababa"
                 className={`qb-input mt-1.5 ${addressError ? 'is-invalid' : ''}`}
               />
               {addressError && (
@@ -158,6 +169,21 @@ export function CheckoutModal({ open, onClose, onOrderCreated }: CheckoutModalPr
                   Error: {addressError}
                 </p>
               )}
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {ADDIS_QUICK_AREAS.map((area) => (
+                  <button
+                    key={area}
+                    type="button"
+                    onClick={() => {
+                      setAddress(area);
+                      setTouched((prev) => ({ ...prev, address: true }));
+                    }}
+                    className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+                  >
+                    {area.split(',')[0]}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div>
@@ -175,7 +201,7 @@ export function CheckoutModal({ open, onClose, onOrderCreated }: CheckoutModalPr
                 onBlur={() => setTouched((prev) => ({ ...prev, phone: true }))}
                 aria-invalid={phoneError ? 'true' : 'false'}
                 aria-describedby={phoneError ? 'checkout-phone-error' : undefined}
-                placeholder="+1 (555) 234-5678"
+                placeholder="+251 91 123 4567"
                 className={`qb-input mt-1.5 ${phoneError ? 'is-invalid' : ''}`}
               />
               {phoneError && (
@@ -190,7 +216,7 @@ export function CheckoutModal({ open, onClose, onOrderCreated }: CheckoutModalPr
                 <CreditCard className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
                 Payment Method
               </legend>
-              <div className="mt-2 grid gap-2 sm:grid-cols-3">
+              <div className="mt-2 grid grid-cols-2 gap-2">
                 {PAYMENT_OPTIONS.map((method) => {
                   const selected = paymentMethod === method;
                   return (
@@ -224,7 +250,7 @@ export function CheckoutModal({ open, onClose, onOrderCreated }: CheckoutModalPr
                 </h2>
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Server-verified pricing
+                  Server-verified ETB pricing
                 </span>
               </div>
               <ul className="mt-2.5 space-y-1.5 text-xs text-slate-700">
@@ -233,22 +259,22 @@ export function CheckoutModal({ open, onClose, onOrderCreated }: CheckoutModalPr
                     <span>
                       {quantity}× {menuItem.name}
                     </span>
-                    <span className="font-semibold">${(menuItem.price * quantity).toFixed(2)}</span>
+                    <span className="font-semibold">{formatETB(menuItem.price * quantity)}</span>
                   </li>
                 ))}
               </ul>
               <dl className="mt-3 space-y-1 border-t border-slate-200 pt-2.5 text-xs">
                 <div className="flex justify-between text-slate-600">
                   <dt>Subtotal</dt>
-                  <dd>${subtotal.toFixed(2)}</dd>
+                  <dd>{formatETB(subtotal)}</dd>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <dt>Delivery fee</dt>
-                  <dd>{deliveryFee === 0 ? 'FREE' : `$${deliveryFee.toFixed(2)}`}</dd>
+                  <dd>{deliveryFee === 0 ? 'FREE' : formatETB(deliveryFee)}</dd>
                 </div>
                 <div className="flex justify-between pt-1 text-sm font-extrabold text-slate-900">
                   <dt>Total</dt>
-                  <dd>${total.toFixed(2)}</dd>
+                  <dd>{formatETB(total)}</dd>
                 </div>
               </dl>
             </div>
@@ -265,7 +291,7 @@ export function CheckoutModal({ open, onClose, onOrderCreated }: CheckoutModalPr
                 <span>Placing Order...</span>
               </>
             ) : (
-              <span>Place Order • ${total.toFixed(2)}</span>
+              <span>Place Order • {formatETB(total)}</span>
             )}
           </button>
         </form>

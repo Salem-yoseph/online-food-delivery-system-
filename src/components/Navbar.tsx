@@ -1,6 +1,7 @@
 import { ClipboardList, LogOut, ShoppingBag, Store, User as UserIcon, UtensilsCrossed } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { formatETB } from '../utils/format';
 
 export type AppView = 'explore' | 'orders';
 
@@ -21,17 +22,18 @@ export function Navbar({ activeView, onChangeView, onOpenCart, onOpenAuth }: Nav
         <button
           type="button"
           onClick={() => onChangeView('explore')}
-          className="flex items-center gap-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-xl"
+          className="flex items-center gap-2.5 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-rose-500 text-white shadow-md shadow-brand-500/25">
             <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <span className="block text-lg font-extrabold tracking-tight text-slate-900">
-              Quick<span className="text-brand-600">Bite</span>
+            <span className="flex items-baseline gap-1.5 text-lg font-extrabold tracking-tight text-slate-900">
+              <span>Gebeta</span>
+              <span className="text-base font-bold text-brand-600">ገበታ</span>
             </span>
             <span className="hidden text-[11px] font-medium text-slate-500 sm:block">
-              Fresh food, delivered fast
+              Addis Ababa Kitchens, Delivered
             </span>
           </div>
         </button>
@@ -76,7 +78,7 @@ export function Navbar({ activeView, onChangeView, onOpenCart, onOpenAuth }: Nav
             </span>
             {itemCount > 0 && (
               <span className="hidden border-l border-slate-700 pl-2 text-xs font-medium text-slate-300 md:inline">
-                ${subtotal.toFixed(2)}
+                {formatETB(subtotal)}
               </span>
             )}
           </button>
