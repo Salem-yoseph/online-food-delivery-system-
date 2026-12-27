@@ -2,6 +2,9 @@
 
 **Gebeta (ገበታ)** is a full-stack Ethiopian online food delivery web application centered in **Addis Ababa**, built with **React, TypeScript, Vite, Tailwind CSS, Leaflet + OpenStreetMap**, **Node.js, Express.js**, and **SQLite (`better-sqlite3`)**.
 
+<img width="1366" height="728" alt="image" src="https://github.com/user-attachments/assets/c606814f-8540-49a7-b2cc-f3e1875beeee" />
+<img width="1366" height="728" alt="image" src="https://github.com/user-attachments/assets/74684c32-c55d-4ddc-b745-00190f2b315b" />
+
 ## Architecture & Project Structure
 
 - `src/` — React + TypeScript + Tailwind CSS frontend (`App.tsx`, `context/`, `components/`, `services/api.ts`, `utils/addisMap.ts`)
