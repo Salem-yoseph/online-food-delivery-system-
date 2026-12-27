@@ -7,10 +7,22 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Build output
+dist/
+dist-ssr/
 *.local
+
+# Environment & Database
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite*
+backend/data/
 
 # Editor directories and files
 .vscode/*
@@ -22,4 +34,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-.env
